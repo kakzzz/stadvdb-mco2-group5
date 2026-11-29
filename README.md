@@ -9,11 +9,6 @@ A 3-node distributed database built on the CCS Cloud. One web app runs on every 
 | **A: The Engine** | Lanz, Aaron | Database setup, sharding, replication, locking, recovery, deployment |
 | **B: The App and the Proof** | Sofia, Alliyah | Web pages, simulation pages, testing, report, slides |
 
-## Deadlines
-
-- **Technical report:** Sat, Dec 5, 8:00 AM
-- **Presentation and live demo:** Dec 5 to 10 (date from our teacher)
-
 ## The 3 nodes
 
 | | Node 1 (Central) | Node 2 | Node 3 |
@@ -57,12 +52,3 @@ Fill in `.env` (ask the group chat for the password), then:
 npm run dev
 ```
 Open http://localhost:3000.
-
-## Team rules
-
-1. **Never commit passwords.** They go in `.env`, which Git ignores.
-2. **Pull before you start working** (`git pull`) so you don't overwrite someone else.
-3. **Pair B does not write SQL against the nodes.** Call the functions in `src/engine/index.js`.
-4. **Log important AI prompts** in `docs/AI-LOG.md` as you go, not at the end.
-5. **Everyone must be able to explain the whole system.** Grading is individual.
-6. In Proxmox, **don't click Snapshot > Rollback**, and **don't run `do-release-upgrade`**.
