@@ -1,0 +1,7 @@
+node_modules/
+.env
+*.log
+.DS_Store
+# The full MCO1 dump is 112 MB. Keep it out of Git.
+db/*dump*.sql
+db/financedata*.sql
