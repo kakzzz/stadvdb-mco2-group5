@@ -5,7 +5,8 @@
   "main": "src/app.js",
   "scripts": {
     "start": "node src/app.js",
-    "dev": "node --watch src/app.js"
+    "dev": "node --watch src/app.js",
+    "check:a2": "node tools/a2-check.js"
   },
   "dependencies": {
     "dotenv": "^16.4.5",
