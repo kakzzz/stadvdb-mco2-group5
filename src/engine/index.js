@@ -6,7 +6,7 @@
 
 const db = require('./db');
 const router = require('./router');
-const { replicatedWrite } = require('./replication');
+const { replicatedWrite, applyChange } = require('./replication');
 
 const TYPES = ['Credit', 'Debit (Withdrawal)', 'VYBER'];
 const UPDATABLE = ['account_id', 'type', 'amount', 'balance']; // trans_date cannot change (it decides the fragment)
@@ -267,9 +267,111 @@ async function failNode(n) {
 }
 
 async function recoverNode(n) {
+  if (!db.NODES.includes(Number(n))) {
+    throw new Error(`Invalid node: ${n}`);
+  }
+
+  n = Number(n);
   db.simulatedDown[n] = false;
-  // TODO (A4): replay PENDING notes for node n before marking it fully up.
-  return { ok: true, replayed: 0, nodeStatus: await getNodeStatus() };
+
+  let replayed = 0;
+
+  try {
+    // Pending logs are stored on surviving nodes, not necessarily
+    // on the node being recovered.
+    for (const source of db.NODES) {
+      if (source === n) continue;
+
+      let pending;
+
+      try {
+        pending = await db.query(
+          source,
+          `SELECT * FROM replication_log
+           WHERE target_node = ? AND status = 'PENDING'
+           ORDER BY log_id`,
+          [n]
+        );
+      } catch (err) {
+        if (db.isConnectionError(err)) continue;
+        throw err;
+      }
+
+      for (const log of pending) {
+        const row = log.row_data
+          ? (typeof log.row_data === 'string'
+              ? JSON.parse(log.row_data)
+              : log.row_data)
+          : null;
+
+        // Apply the change in a transaction on the recovered node.
+        const conn = await db.begin(n);
+
+        try {
+          await applyChange(
+            conn,
+            log.operation,
+            log.trans_id,
+            row
+          );
+
+          await conn.commit();
+        } catch (err) {
+          try { await conn.rollback(); } catch {}
+          throw err;
+        } finally {
+          conn.release();
+        }
+
+        // Only mark DONE after the target transaction commits.
+        await db.query(
+          source,
+          `UPDATE replication_log
+           SET status = 'DONE', applied_at = CURRENT_TIMESTAMP(3)
+           WHERE log_id = ? AND status = 'PENDING'`,
+          [log.log_id]
+        );
+
+        replayed++;
+      }
+    }
+
+    // Count anything still pending for this target.
+    let pendingRemaining = 0;
+
+    for (const source of db.NODES) {
+      if (source === n) continue;
+
+      try {
+        const rows = await db.query(
+          source,
+          `SELECT COUNT(*) AS count
+           FROM replication_log
+           WHERE target_node = ? AND status = 'PENDING'`,
+          [n]
+        );
+
+        pendingRemaining += Number(rows[0].count);
+      } catch (err) {
+        if (!db.isConnectionError(err)) throw err;
+      }
+    }
+
+    return {
+      ok: true,
+      replayed,
+      pendingRemaining,
+      nodeStatus: await getNodeStatus(),
+    };
+
+  } catch (err) {
+    // Don't leave a failed recovery marked as available.
+    if (db.isConnectionError(err)) {
+      db.simulatedDown[n] = true;
+    }
+
+    throw err;
+  }
 }
 
 async function getNodeStatus() {
