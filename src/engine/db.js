@@ -46,6 +46,7 @@ function getPool(n) {
       connectTimeout: 3000,
       dateStrings: true,     // keep dates as 'YYYY-MM-DD' strings
       decimalNumbers: true,  // return DECIMAL as numbers
+      allowPublicKeyRetrieval: true //This is a workaround that permits RSA key retrieval without TLS. It's acceptable for this controlled test environment, but a trusted server public key is safer for production.
     });
   }
   return pools[n];
