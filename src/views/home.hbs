@@ -1,9 +1,21 @@
-<h1>Bank Transactions (Distributed)</h1>
-<p>You are connected to: <strong>{{nodeName}}</strong></p>
-
-<h2>Node status</h2>
-<ul>
-  {{#each status}}
-    <li>Node {{node}}: {{state}}</li>
-  {{/each}}
-</ul>
+<form method="get" action="/" class="inline">
+  <label>Account ID <input name="account_id" value="{{filters.account_id}}"></label>
+  <label>Type
+    <select name="type"><option value="">Any</option>
+      {{#each typeOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{value}}</option>{{/each}}</select>
+  </label>
+  <label>From <input name="from_date" type="date" value="{{filters.from_date}}"></label>
+  <label>To <input name="to_date" type="date" value="{{filters.to_date}}"></label>
+  <button type="submit">Search</button>
+</form>
+<p class="hint">Shows up to 50 rows. A date range inside one fragment can be read from that node alone.</p>
+{{#if error}}<p class="error">Search failed: {{error}}</p>{{/if}}
+{{#if rows.length}}
+<table>
+  <thead><tr>{{#each columns}}<th>{{this}}</th>{{/each}}<th></th></tr></thead>
+  <tbody>{{#each rows}}
+    <tr><td>{{trans_id}}</td><td>{{account_id}}</td><td>{{trans_date}}</td><td>{{type}}</td><td>{{amount}}</td><td>{{balance}}</td>
+        <td><a href="/transactions/{{trans_id}}">Edit</a></td></tr>
+  {{/each}}</tbody>
+</table>
+{{else}}{{#unless error}}<p>No transactions match. Clear the filters or add one.</p>{{/unless}}{{/if}}
