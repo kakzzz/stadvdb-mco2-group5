@@ -1,0 +1,23 @@
+<section><h2>Node status</h2><div id="nodes" class="nodes"></div><p id="actionresult"></p></section>
+<section>
+  <h2>Write while a node is down</h2>
+  <form id="write" class="inline">
+    <label>Transaction ID <input id="wid" type="number" value="1"></label>
+    <label>New amount <input id="wamt" type="number" value="500"></label>
+    <button type="submit">Update</button>
+  </form>
+  <p id="wresult"></p>
+</section>
+<section id="copysec" hidden>
+  <h2>Copies of one transaction on each node</h2>
+  <form id="copyform" class="inline"><label>Transaction ID <input id="cid" type="number" value="1"></label><button type="submit">Show copies</button></form>
+  <div id="copies"></div>
+</section>
+<section>
+  <h2>Pending changes (missed while a node was down)</h2>
+  <table>
+    <thead><tr><th>Log</th><th>Stored on</th><th>Target node</th><th>Operation</th><th>Transaction</th><th>Created</th></tr></thead>
+    <tbody id="pending"></tbody>
+  </table>
+</section>
+<p class="hint">Case 1: crash Node 1, then update. Case 2: recover Node 1. Case 3: crash Node 2 or 3, then update a row stored there. Case 4: recover that node.</p>

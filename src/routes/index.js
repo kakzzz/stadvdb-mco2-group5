@@ -1,20 +1,20 @@
+// src/app.js already parses forms/JSON and mounts this router at '/'. Body parsers here are harmless repeats.
+const path = require('path');
 const express = require('express');
-const engine = require('../engine');
-
+const engine = require('../engineSelect');
 const router = express.Router();
 
-// Home: shows which node this copy of the app is running on.
-router.get('/', async (req, res) => {
-  const status = await engine.getNodeStatus();
-  res.render('home', {
-    nodeName: process.env.NODE_NAME || 'local',
-    status: Object.entries(status).map(([node, state]) => ({ node, state })),
-  });
+router.use(express.urlencoded({ extended: true }));
+router.use(express.json());
+router.use(express.static(path.join(__dirname, '..', 'public')));
+router.use((req, res, next) => {
+  const id = engine.getCurrentNode();
+  res.locals.nodeLabel = id ? `Node ${id}` : 'Laptop (local)';
+  res.locals.port = process.env.PORT || 3000;
+  res.locals.reports = engine.listReports();
+  next();
 });
-
-// Example JSON route so Pair B can see the engine working.
-router.get('/api/transactions', async (req, res) => {
-  res.json(await engine.search(req.query));
-});
+router.use('/api', require('./api'));
+router.use('/', require('./pages'));
 
 module.exports = router;

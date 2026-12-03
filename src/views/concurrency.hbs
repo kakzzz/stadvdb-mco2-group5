@@ -1,0 +1,13 @@
+<form class="inline" onsubmit="return false">
+  <label>Transaction ID <input id="tid" type="number" value="1" required></label>
+  <label>Isolation level
+    <select id="level">{{#each levels}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{value}}</option>{{/each}}</select>
+  </label>
+</form>
+<div class="buttons">
+  <button data-case="1">Case 1: all read</button>
+  <button data-case="2">Case 2: one writes, others read</button>
+  <button data-case="3">Case 3: all write</button>
+</div>
+<p class="hint">Pick a transaction that exists. The transactions start on different nodes only when NODE1_URL, NODE2_URL and NODE3_URL are set in .env.</p>
+<div id="out"></div>
