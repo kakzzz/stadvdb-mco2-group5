@@ -53,8 +53,9 @@ function getPool(n) {
 }
 
 // Get one connection to node n, or throw NodeDownError.
-async function getConnection(n) {
-  if (simulatedDown[n]) throw new NodeDownError(n);
+// opts.force: used only by recovery, which must write to a node while users still see it as down.
+async function getConnection(n, opts = {}) {
+  if (simulatedDown[n] && !opts.force) throw new NodeDownError(n);
   try {
     return await getPool(n).getConnection();
   } catch (err) {
@@ -87,8 +88,8 @@ async function isUp(n) {
 }
 
 // Open a transaction on node n using the current isolation level.
-async function begin(n) {
-  const conn = await getConnection(n);
+async function begin(n, opts = {}) {
+  const conn = await getConnection(n, opts);
   try {
     await conn.query(`SET TRANSACTION ISOLATION LEVEL ${isolationLevel}`);
     await conn.query('SET SESSION innodb_lock_wait_timeout = 10');

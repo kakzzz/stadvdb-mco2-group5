@@ -266,112 +266,113 @@ async function failNode(n) {
   return { ok: true, nodeStatus: await getNodeStatus() };
 }
 
-async function recoverNode(n) {
-  if (!db.NODES.includes(Number(n))) {
-    throw new Error(`Invalid node: ${n}`);
-  }
+// ---------- Recovery ----------
+// When a node comes back, it must catch up on the changes it missed (the PENDING notes),
+// which are stored on the nodes that stayed online.
+//
+//   1. Keep the node marked DOWN for users while we catch up, so nobody reads old data from it.
+//   2. For each PENDING note for this node (oldest first):
+//        - lock the row on both copies, always Node 1 first (same order as normal writes, no deadlocks)
+//        - copy the row's CURRENT value from the healthy copy to the recovering node
+//          (not the old value saved in the note, so a newer change can never be overwritten)
+//        - mark the note DONE in the same transaction that holds the lock on the healthy copy
+//   3. Repeat until no notes are left (new ones can appear while we work), then mark the node UP.
+//   4. One last pass catches any note written in the moment between steps 2 and 3.
 
+async function replayNote(target, source, note) {
+  const id = Number(note.trans_id);
+  const order = [Math.min(target, source), Math.max(target, source)]; // Node 1 first
+  const conns = {};
+  try {
+    for (const n of order) conns[n] = await db.begin(n, { force: true });
+    let current = null;
+    for (const n of order) {
+      const [rows] = await conns[n].query('SELECT * FROM trans WHERE trans_id = ? FOR UPDATE', [id]);
+      if (n === source) current = rows[0] || null;
+    }
+    // Copy the healthy copy's current state. If it no longer has the row, it was deleted.
+    await applyChange(conns[target], current ? 'UPDATE' : 'DELETE', id, current);
+    await conns[source].query(
+      "UPDATE replication_log SET status = 'DONE', applied_at = CURRENT_TIMESTAMP(3) WHERE log_id = ? AND status = 'PENDING'",
+      [note.log_id]
+    );
+    await conns[target].commit(); // the recovering node gets the row first
+    await conns[source].commit(); // then the note is marked DONE (if this fails, replaying again is safe)
+  } catch (err) {
+    for (const c of Object.values(conns)) { try { await c.rollback(); } catch { /* node may be gone */ } }
+    throw err;
+  } finally {
+    for (const c of Object.values(conns)) { try { c.release(); } catch { /* ignore */ } }
+  }
+}
+
+// One pass over every source node. Returns how many notes were replayed.
+async function replayPass(n) {
+  let replayed = 0;
+  for (const source of db.NODES) {
+    if (source === n) continue;
+    let pending;
+    try {
+      pending = await db.query(source,
+        `SELECT * FROM replication_log WHERE target_node = ? AND status = 'PENDING' ORDER BY log_id`, [n]);
+    } catch (err) {
+      if (db.isConnectionError(err)) continue; // that source is offline; its notes wait for later
+      throw err;
+    }
+    for (const note of pending) {
+      await replayNote(n, source, note);
+      replayed++;
+    }
+  }
+  return replayed;
+}
+
+async function countPending(n) {
+  let count = 0;
+  for (const source of db.NODES) {
+    if (source === n) continue;
+    try {
+      const rows = await db.query(source,
+        "SELECT COUNT(*) AS count FROM replication_log WHERE target_node = ? AND status = 'PENDING'", [n]);
+      count += Number(rows[0].count);
+    } catch (err) {
+      if (!db.isConnectionError(err)) throw err;
+    }
+  }
+  return count;
+}
+
+async function recoverNode(n) {
   n = Number(n);
-  db.simulatedDown[n] = false;
+  if (!db.NODES.includes(n)) throw new Error(`Invalid node: ${n}`);
+
+  // Step 1: stay DOWN for users while catching up.
+  db.simulatedDown[n] = true;
 
   let replayed = 0;
-
   try {
-    // Pending logs are stored on surviving nodes, not necessarily
-    // on the node being recovered.
-    for (const source of db.NODES) {
-      if (source === n) continue;
-
-      let pending;
-
-      try {
-        pending = await db.query(
-          source,
-          `SELECT * FROM replication_log
-           WHERE target_node = ? AND status = 'PENDING'
-           ORDER BY log_id`,
-          [n]
-        );
-      } catch (err) {
-        if (db.isConnectionError(err)) continue;
-        throw err;
-      }
-
-      for (const log of pending) {
-        const row = log.row_data
-          ? (typeof log.row_data === 'string'
-              ? JSON.parse(log.row_data)
-              : log.row_data)
-          : null;
-
-        // Apply the change in a transaction on the recovered node.
-        const conn = await db.begin(n);
-
-        try {
-          await applyChange(
-            conn,
-            log.operation,
-            log.trans_id,
-            row
-          );
-
-          await conn.commit();
-        } catch (err) {
-          try { await conn.rollback(); } catch {}
-          throw err;
-        } finally {
-          conn.release();
-        }
-
-        // Only mark DONE after the target transaction commits.
-        await db.query(
-          source,
-          `UPDATE replication_log
-           SET status = 'DONE', applied_at = CURRENT_TIMESTAMP(3)
-           WHERE log_id = ? AND status = 'PENDING'`,
-          [log.log_id]
-        );
-
-        replayed++;
-      }
+    // Step 2 and 3: repeat until a pass finds nothing (max 10 passes).
+    for (let pass = 0; pass < 10; pass++) {
+      const done = await replayPass(n);
+      replayed += done;
+      if (done === 0) break;
     }
-
-    // Count anything still pending for this target.
-    let pendingRemaining = 0;
-
-    for (const source of db.NODES) {
-      if (source === n) continue;
-
-      try {
-        const rows = await db.query(
-          source,
-          `SELECT COUNT(*) AS count
-           FROM replication_log
-           WHERE target_node = ? AND status = 'PENDING'`,
-          [n]
-        );
-
-        pendingRemaining += Number(rows[0].count);
-      } catch (err) {
-        if (!db.isConnectionError(err)) throw err;
-      }
-    }
-
-    return {
-      ok: true,
-      replayed,
-      pendingRemaining,
-      nodeStatus: await getNodeStatus(),
-    };
-
+    // Step 3: caught up, so users can use it again.
+    db.simulatedDown[n] = false;
+    // Step 4: last pass for anything written just before we flipped the switch.
+    replayed += await replayPass(n);
   } catch (err) {
-    // Don't leave a failed recovery marked as available.
-    if (db.isConnectionError(err)) {
-      db.simulatedDown[n] = true;
-    }
-
+    // Recovery failed: keep the node DOWN so nobody reads half-recovered data. It can be retried.
+    db.simulatedDown[n] = true;
     throw err;
   }
+
+  return {
+    ok: true,
+    replayed,
+    pendingRemaining: await countPending(n),
+    nodeStatus: await getNodeStatus(),
+  };
 }
 
 async function getNodeStatus() {

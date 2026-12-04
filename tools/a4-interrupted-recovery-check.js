@@ -121,7 +121,7 @@ async function main() {
     let beginCalls = 0;
     let injectedFailure = false;
 
-    db.begin = async function (node) {
+    db.begin = async function (node, opts) {
       if (Number(node) === 2) {
         beginCalls++;
 
@@ -136,7 +136,7 @@ async function main() {
         }
       }
 
-      return originalBegin.call(db, node);
+      return originalBegin.call(db, node, opts);
     };
 
     let interruptedRecoveryFailed = false;
