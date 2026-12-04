@@ -1,0 +1,51 @@
+:root { --ink:#1d2433; --muted:#5b6475; --line:#d9dde5; --bg:#f7f8fa; --ok:#1c7a4a; --bad:#b3261e; --accent:#2457c5; }
+* { box-sizing: border-box; }
+body { margin:0; font:16px/1.5 system-ui, sans-serif; color:var(--ink); background:var(--bg); }
+.bar { display:flex; flex-wrap:wrap; gap:1rem; align-items:center; padding:.75rem 1.5rem; background:#fff; border-bottom:1px solid var(--line); }
+.bar nav { display:flex; flex-wrap:wrap; gap:1rem; }
+a { color:var(--accent); }
+.node-badge { padding:.25rem .75rem; border-radius:4px; font-weight:600; color:#fff; background:#444; }
+.node-1 { background:#2457c5; } .node-2 { background:#1c7a4a; } .node-3 { background:#8a4b08; }
+main { max-width:960px; margin:0 auto; padding:1.5rem; }
+table { width:100%; border-collapse:collapse; background:#fff; margin:1rem 0; }
+th, td { text-align:left; padding:.5rem .75rem; border-bottom:1px solid var(--line); }
+form.inline { display:flex; flex-wrap:wrap; gap:1rem; align-items:end; margin-bottom:1rem; }
+form.stack { display:grid; gap:.75rem; max-width:320px; margin-bottom:1rem; }
+label { display:grid; gap:.25rem; font-size:.9rem; color:var(--muted); }
+input, select { padding:.4rem .5rem; font:inherit; border:1px solid var(--line); border-radius:4px; }
+button { padding:.5rem .9rem; font:inherit; border:0; border-radius:4px; background:var(--accent); color:#fff; cursor:pointer; }
+button.danger { background:var(--bad); }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline:3px solid #9bb6f0; outline-offset:2px; }
+.buttons { display:flex; flex-wrap:wrap; gap:.75rem; margin:1rem 0; }
+.ok { color:var(--ok); } .error { color:var(--bad); } .hint { color:var(--muted); }
+.nodes { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:1rem; }
+.node-card { display:grid; gap:.5rem; padding:1rem; background:#fff; border:2px solid var(--line); border-radius:6px; }
+.node-card.up { border-color:var(--ok); } .node-card.down { border-color:var(--bad); }
+.node-badge { display:inline-flex; align-items:center; gap:.5rem; }
+.node-badge .dot { width:.6rem; height:.6rem; border-radius:50%; background:#bbb; box-shadow:0 0 0 2px rgba(255,255,255,.6); }
+.node-badge.is-up .dot { background:#6ee7a0; } .node-badge.is-down .dot { background:#ff8a80; }
+.node-badge .pend { font-weight:500; font-size:.8rem; background:rgba(0,0,0,.25); padding:.05rem .45rem; border-radius:999px; }
+.bar nav a { text-decoration:none; padding:.2rem 0; border-bottom:2px solid transparent; }
+.bar nav a:hover { border-bottom-color:var(--line); }
+.bar nav a[aria-current="page"] { color:var(--ink); font-weight:600; border-bottom-color:var(--accent); }
+form.inline.filters { gap:.75rem; }
+form.inline.filters input[type=number], form.inline.filters input[name=trans_id], form.inline.filters input[name=account_id] { width:7rem; }
+.range { display:flex; gap:.5rem; align-items:end; }
+.summary { padding:.6rem .9rem; background:#fff; border-left:4px solid var(--accent); margin:0 0 1rem; }
+td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+.pill { font-size:.75rem; padding:.05rem .5rem; border-radius:999px; background:var(--line); color:var(--ink); }
+.pill.n2 { background:#d6efe1; } .pill.n3 { background:#f5e2cd; }
+.warn { padding:.5rem .75rem; background:#fff7e0; border:1px solid #ecd48a; border-radius:4px; max-width:420px; }
+.panel { background:#fff; border:1px solid var(--line); border-radius:6px; padding:1rem 1.25rem; margin:0 0 1rem; }
+.panel h2, #out h2, #compare h2 { font-size:1.1rem; margin:.1rem 0 .6rem; }
+#out h3, .panel h3 { font-size:1rem; margin:1rem 0 .25rem; }
+.seg { display:flex; flex-wrap:wrap; gap:.5rem; }
+.seg button { background:#fff; color:var(--ink); border:1px solid var(--line); }
+.seg button[aria-pressed="true"] { background:var(--accent); color:#fff; border-color:var(--accent); }
+.cases { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:1rem; }
+.case-card { border:1px solid var(--line); border-radius:6px; padding:.75rem 1rem; background:var(--bg); }
+.case-card h3 { margin:0 0 .25rem; } .case-card p { margin:.25rem 0; font-size:.92rem; }
+button.alt { background:#fff; color:var(--accent); border:1px solid var(--accent); }
+button:disabled { opacity:.5; cursor:wait; }
+.verdict { font-weight:600; }
+.panel table, #out table, #compare table { margin:.25rem 0 .5rem; }

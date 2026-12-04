@@ -1,0 +1,11 @@
+{{#if message}}<p class="{{#if result.ok}}ok{{else}}error{{/if}}">{{message}}</p>{{/if}}
+<form method="post" action="/transactions" class="stack">
+  <label>Account ID <input name="account_id" type="number" required></label>
+  <label>Date <input name="trans_date" type="date" min="1993-01-01" max="1998-12-31" required></label>
+  <label>Type
+    <select name="type">{{#each types}}<option>{{this}}</option>{{/each}}</select>
+  </label>
+  <label>Amount <input name="amount" type="number" step="0.01" min="0" required></label>
+  <p class="hint">trans_id is assigned automatically. Date decides the fragment: 1993–1996 → Node 2, 1997–1998 → Node 3.</p>
+  <button type="submit">Add transaction</button>
+</form>

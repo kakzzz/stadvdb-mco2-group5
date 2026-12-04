@@ -1,0 +1,39 @@
+{{#if deleted}}<p class="ok">Deleted transaction {{deleted}}.</p>{{/if}}
+<form method="get" action="/" class="inline filters">
+  <label>Trans ID <input name="trans_id" type="number" min="1" value="{{filters.trans_id}}"></label>
+  <label>Account ID <input name="account_id" type="number" min="1" value="{{filters.account_id}}"></label>
+  <label>Type
+    <select name="type">
+      <option value="">Any</option>
+      {{#each types}}<option value="{{this}}" {{#if (eq this ../filters.type)}}selected{{/if}}>{{this}}</option>{{/each}}
+    </select>
+  </label>
+  <div class="range">
+    <label>Year from <input name="year_from" type="number" min="1993" max="1998" placeholder="1993" value="{{filters.year_from}}"></label>
+    <label>to <input name="year_to" type="number" min="1993" max="1998" placeholder="1998" value="{{filters.year_to}}"></label>
+  </div>
+  <label>Read from
+    <select name="node">
+      <option value="">This node's default (Node 1, all rows)</option>
+      <option value="2" {{#if (eq viewNode 2)}}selected{{/if}}>Node 2 only (1993–1996)</option>
+      <option value="3" {{#if (eq viewNode 3)}}selected{{/if}}>Node 3 only (1997–1998)</option>
+    </select>
+  </label>
+  <button type="submit">Search</button>
+  <a href="/">Clear</a>
+</form>
+<p class="hint">Partitions: Node 2 = 1993–1996, Node 3 = 1997–1998, Node 1 = all. Up to 100 rows are shown, ordered by trans ID.</p>
+{{#unless result.ok}}<p class="error">Search failed: {{result.error}}</p>{{/unless}}
+{{#if result.ok}}<p><strong>{{total}}</strong> matching row(s){{#if capped}} · showing first {{rows.length}}, narrow the filters to see the rest{{/if}}{{#if viewNode}} · read from Node {{viewNode}}{{/if}}</p>{{/if}}
+{{#if rows.length}}
+<table>
+  <thead><tr><th>trans_id</th><th>account_id</th><th>trans_date</th><th>type</th><th class="num">amount</th><th>Fragment</th><th></th></tr></thead>
+  <tbody>
+    {{#each rows}}
+    <tr><td>{{trans_id}}</td><td>{{account_id}}</td><td>{{trans_date}}</td><td>{{type}}</td><td class="num">{{amount}}</td>
+        <td><span class="pill n{{frag}}">Node {{frag}}</span></td>
+        <td><a href="/transactions/{{trans_id}}">Edit</a></td></tr>
+    {{/each}}
+  </tbody>
+</table>
+{{else}}{{#if result.ok}}<p>No transactions match. <a href="/">Clear the filters</a> or <a href="/transactions/new">add one</a>.</p>{{/if}}{{/if}}

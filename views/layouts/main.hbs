@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{title}} · Node {{nodeId}}</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="bar">
+    <div class="node-badge node-{{nodeId}}" id="node-badge" data-node="{{nodeId}}" title="Port {{port}}">
+      <span>Node {{nodeId}}</span>
+      <span class="dot" id="badge-dot"></span>
+      <span id="badge-state">checking…</span>
+      <span class="pend" id="badge-pending" hidden></span>
+    </div>
+    <nav>
+      <a href="/" {{#if (eq path "/")}}aria-current="page"{{/if}}>Search</a>
+      <a href="/transactions/new" {{#if (eq path "/transactions/new")}}aria-current="page"{{/if}}>Add</a>
+      {{#each reports}}<a href="/reports/{{name}}" {{#if (eq ../path (concat "/reports/" name))}}aria-current="page"{{/if}}>{{title}}</a>{{/each}}
+      <a href="/simulate/concurrency" {{#if (eq path "/simulate/concurrency")}}aria-current="page"{{/if}}>Concurrency</a>
+      <a href="/simulate/failure" {{#if (eq path "/simulate/failure")}}aria-current="page"{{/if}}>Failure and recovery</a>
+    </nav>
+  </header>
+  <main>
+    <h1>{{title}}</h1>
+    {{{body}}}
+  </main>
+  <script src="/js/badge.js"></script>
+  {{#if script}}<script src="/js/{{script}}"></script>{{/if}}
+</body>
+</html>

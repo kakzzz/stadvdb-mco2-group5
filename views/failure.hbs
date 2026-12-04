@@ -1,0 +1,65 @@
+<p class="hint">Step 4. Crash a node, write while it is down, then recover it and watch the missed writes replay. Run the four cases in order, or use the manual controls.</p>
+
+<section class="panel">
+  <h2>1. Test row</h2>
+  <form id="load" class="inline">
+    <label>Transaction ID <input id="tid" type="number" min="1" value="1" required></label>
+    <label>Amount to write <input id="amt" type="number" step="0.01" value="500" required></label>
+    <button type="submit">Load row</button>
+    <span id="home-note" class="hint"></span>
+  </form>
+  <div id="row-view"></div>
+</section>
+
+<section class="panel">
+  <h2>2. Node status <span class="hint" id="level-note"></span></h2>
+  <div id="nodes" class="nodes"></div>
+  <div class="buttons"><button type="button" id="reset" class="alt">Recover all nodes</button></div>
+</section>
+
+<section class="panel">
+  <h2>3. Walkthrough</h2>
+  <div class="cases">
+    <div class="case-card">
+      <h3>Case 1 · Central fails during replication</h3>
+      <p>Crashes Node 1, then writes the amount on the row's own node (<span class="home">Node 2 or 3</span>). The write must still succeed and the change for Node 1 must be queued.</p>
+      <button data-case="1">Run Case 1</button>
+    </div>
+    <div class="case-card">
+      <h3>Case 2 · Central recovers</h3>
+      <p>Brings Node 1 back. It replays the writes it missed, the log empties and the copies match.</p>
+      <button data-case="2">Run Case 2</button>
+    </div>
+    <div class="case-card">
+      <h3>Case 3 · Node 2/3 fails during replication</h3>
+      <p>Crashes <span class="home">Node 2 or 3</span>, then writes amount + 1 on Node 1. The write must succeed and the change for the crashed node must be queued.</p>
+      <button data-case="3">Run Case 3</button>
+    </div>
+    <div class="case-card">
+      <h3>Case 4 · Node 2/3 recovers</h3>
+      <p>Brings <span class="home">Node 2 or 3</span> back. It replays what it missed, the log empties and the copies match.</p>
+      <button data-case="4">Run Case 4</button>
+    </div>
+  </div>
+</section>
+
+<section id="out" aria-live="polite"></section>
+
+<section class="panel">
+  <h2>Pending replay log</h2>
+  <table>
+    <thead><tr><th>Target node</th><th>Operation</th><th>Transaction</th><th>Change</th><th>Queued at</th></tr></thead>
+    <tbody id="pending"></tbody>
+  </table>
+</section>
+
+<section class="panel">
+  <h2>Manual write</h2>
+  <form id="write" class="inline">
+    <label>Write on node
+      <select id="wnode"><option value="1">Node 1 (Central)</option><option value="2">Node 2 (1993–1996)</option><option value="3">Node 3 (1997–1998)</option></select>
+    </label>
+    <button type="submit">Write using the row and amount above</button>
+  </form>
+  <p id="wresult" class="hint"></p>
+</section>

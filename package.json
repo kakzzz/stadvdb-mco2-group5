@@ -1,17 +1,18 @@
 {
-  "name": "stadvdb-mco2-group5",
+  "name": "mco2-pair-b",
   "version": "0.1.0",
-  "description": "STADVDB MCO2: 3-node distributed database with concurrency control and recovery (Group 5, S40B)",
-  "main": "src/app.js",
+  "private": true,
   "scripts": {
-    "start": "node src/app.js",
-    "dev": "node --watch src/app.js",
-    "check:a2": "node tools/a2-check.js"
+    "start": "node app.js",
+    "node1": "NODE_ID=1 PORT=10028 node app.js",
+    "node2": "NODE_ID=2 PORT=10029 node app.js",
+    "node3": "NODE_ID=3 PORT=10030 node app.js",
+    "test:cases": "node tests/runTests.js"
   },
   "dependencies": {
     "dotenv": "^16.4.5",
     "express": "^4.21.0",
-    "express-handlebars": "^7.1.3",
+    "express-handlebars": "^8.0.0",
     "mysql2": "^3.11.0"
   }
 }
