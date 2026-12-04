@@ -1,3 +1,4 @@
+require('dotenv').config(); // load .env first (USE_MOCK, NODE_ID, PORT, DB password)
 // B3: runs all 7 cases, 3 runs each, and prints a table for the report appendix.
 // Uses the same service layer as the app. Set USE_MOCK=false once Pair A's real.js exists.
 // Checks follow the MCO1 reconciliation idea: compare counts AND control totals, not counts alone.

@@ -1,3 +1,4 @@
+require('dotenv').config(); // load .env first (USE_MOCK, NODE_ID, PORT, DB password)
 const path = require('path');
 const express = require('express');
 const { engine } = require('express-handlebars');

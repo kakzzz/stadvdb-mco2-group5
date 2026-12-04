@@ -10,6 +10,7 @@
     "test:cases": "node tests/runTests.js"
   },
   "dependencies": {
+    "dotenv": "^16.4.5",
     "express": "^4.21.0",
     "express-handlebars": "^8.0.0",
     "mysql2": "^3.11.0"
