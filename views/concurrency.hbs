@@ -1,62 +1,45 @@
-<p class="hint">Each case runs real transactions against <b>Node 1 (Central)</b> and the fragment node that owns the chosen row
-(Node 2 for 1993–1996, Node 3 for 1997–1998). Pick an isolation level, pick a row, then run a case.</p>
+<p class="hint">Step 3. Each case runs three transactions at the same time on Node 1 and on the node that holds the row (Node 2 for 1993–1996, Node 3 for 1997–1998), then checks that the copies agree.</p>
 
-<section>
+<section class="panel">
   <h2>1. Isolation level</h2>
-  <div class="segmented" id="levels" role="group" aria-label="Isolation level">
+  <div class="seg" id="levels" role="group" aria-label="Isolation level">
     <button type="button" data-level="READ UNCOMMITTED">READ UNCOMMITTED</button>
     <button type="button" data-level="READ COMMITTED">READ COMMITTED</button>
     <button type="button" data-level="REPEATABLE READ">REPEATABLE READ</button>
     <button type="button" data-level="SERIALIZABLE">SERIALIZABLE</button>
   </div>
-  <p>Current level: <b id="level-now">…</b> <span class="hint" id="level-msg"></span></p>
+  <p class="hint">Current level: <strong id="cur-level">…</strong>. It is applied to every transaction in the next run. Run each case at each level and compare the results to justify your choice in the report.</p>
 </section>
 
-<section>
+<section class="panel">
   <h2>2. Target row</h2>
-  <form id="row-form" class="inline">
-    <label>Transaction ID <input id="tid" type="number" value="1" min="1" required></label>
+  <form id="load" class="inline">
+    <label>Transaction ID <input id="tid" type="number" min="1" value="1" required></label>
     <button type="submit">Load row</button>
   </form>
-  <div id="row-view"></div>
+  <div id="row-view"><p class="hint">Load a row to see it on every node that holds it.</p></div>
 </section>
 
-<section>
-  <h2>3. Cases</h2>
-
-  <article class="case-card" id="case-1">
-    <header>
-      <h3>Case 1: Read–Read</h3>
-      <div class="buttons">
-        <button type="button" data-run="1">Run Case 1</button>
-        <button type="button" data-matrix="1" class="secondary">Run at all 4 levels</button>
-      </div>
-    </header>
-    <p class="hint">Three sessions read the same row at the same time: two on Central, one on the fragment node. Expected: the same value everywhere, nothing changes.</p>
-    <div class="case-out" id="out-1"></div>
-  </article>
-
-  <article class="case-card" id="case-2">
-    <header>
-      <h3>Case 2: Write–Read</h3>
-      <div class="buttons">
-        <button type="button" data-run="2">Run Case 2</button>
-        <button type="button" data-matrix="2" class="secondary">Run at all 4 levels</button>
-      </div>
-    </header>
-    <p class="hint">T1 updates the amount (+100) on Central while T2 (Central) and T3 (fragment node) read the same row. What the readers see depends on the isolation level.</p>
-    <div class="case-out" id="out-2"></div>
-  </article>
-
-  <article class="case-card" id="case-3">
-    <header>
-      <h3>Case 3: Write–Write</h3>
-      <div class="buttons">
-        <button type="button" data-run="3">Run Case 3</button>
-        <button type="button" data-matrix="3" class="secondary">Run at all 4 levels</button>
-      </div>
-    </header>
-    <p class="hint">T1 writes amount = 111 on Central while T2 writes amount = 222 on the fragment node, same row. Expected: the writes are serialised and every node ends with the same value.</p>
-    <div class="case-out" id="out-3"></div>
-  </article>
+<section class="panel">
+  <h2>3. Run a case</h2>
+  <div class="cases">
+    <div class="case-card">
+      <h3>Case 1 · Read–Read</h3>
+      <p>Three transactions read the same row on two nodes. Nothing changes.</p>
+      <div class="buttons"><button data-case="1">Run Case 1</button><button class="alt" data-case="1" data-all="1">Run at all 4 levels</button></div>
+    </div>
+    <div class="case-card">
+      <h3>Case 2 · Write–Read</h3>
+      <p>One transaction adds 100 to the amount while two others read the same row.</p>
+      <div class="buttons"><button data-case="2">Run Case 2</button><button class="alt" data-case="2" data-all="1">Run at all 4 levels</button></div>
+    </div>
+    <div class="case-card">
+      <h3>Case 3 · Write–Write</h3>
+      <p>Three transactions write 111, 222 and 333 to the same row. One value must win on every node.</p>
+      <div class="buttons"><button data-case="3">Run Case 3</button><button class="alt" data-case="3" data-all="1">Run at all 4 levels</button></div>
+    </div>
+  </div>
 </section>
+
+<section id="out" aria-live="polite"></section>
+<section id="compare" aria-live="polite"></section>
