@@ -4,7 +4,7 @@ require('dotenv').config(); // load .env first (USE_MOCK, NODE_ID, PORT, DB pass
 // Checks follow the MCO1 reconciliation idea: compare counts AND control totals, not counts alone.
 const db = require('../services');
 const RUNS = 3;
-const ID = 1;
+const ID = Number(process.env.TEST_TRANS_ID || 1017); // 1017 is a real 1996 row (Node 1 + Node 2). 1030 is a 1997 row (Node 1 + Node 3).
 const results = [];
 
 const sameValue = async () => {
