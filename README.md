@@ -31,10 +31,13 @@ Node.js, Express, Handlebars, MySQL 8.0 (`mysql2` package), Ubuntu 24.04 on CCS 
 
 | Folder / file      | What's inside                           | Main owner |
 | ------------------ | --------------------------------------- | ---------- |
-| `src/app.js`     | Starts the web server                   | A + B      |
-| `src/engine/`    | All logic that talks to the 3 databases | Pair A     |
-| `src/routes/`    | URLs the pages use (calls the engine)   | Pair B     |
-| `src/views/`     | Handlebars pages                        | Pair B     |
+| `app.js`           | Starts the web server                                          | A + B      |
+| `src/engine/`      | All logic that talks to the 3 databases                        | Pair A     |
+| `services/real.js` | Connects the pages to `src/engine` (`USE_MOCK=false`)          | A + B      |
+| `services/mock.js` | Fake engine for building pages without a database              | Pair B     |
+| `routes/`          | URLs the pages use                                             | Pair B     |
+| `views/`, `public/`| Handlebars pages, CSS, and browser scripts                     | Pair B     |
+| `tools/`           | Pair A check scripts (A2 to A4)                                | Pair A     |
 | `db/`            | SQL for the table and data loading      | Pair A     |
 | `tests/`         | Test cases and logged results           | Pair B     |
 | `docs/SETUP.md`  | How to access the cloud machines        | Everyone   |

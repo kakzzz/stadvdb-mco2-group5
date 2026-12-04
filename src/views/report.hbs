@@ -1,8 +1,0 @@
-{{#if error}}<p class="error">Report failed: {{error}}</p>{{/if}}
-{{#if columns.length}}
-<p class="hint">Computed from Node(s) {{sourceNodes}}.</p>
-<table>
-  <thead><tr>{{#each columns}}<th>{{this}}</th>{{/each}}</tr></thead>
-  <tbody>{{#each tableRows}}<tr>{{#each this}}<td>{{this}}</td>{{/each}}</tr>{{/each}}</tbody>
-</table>
-{{/if}}
