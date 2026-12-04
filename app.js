@@ -4,7 +4,7 @@ const express = require('express');
 const { engine } = require('express-handlebars');
 
 const app = express();
-const PORT = Number(process.env.PORT || 10028);
+const PORT = Number(process.env.PORT || 3000);
 const NODE_ID = Number(process.env.NODE_ID || 1);
 
 app.engine('hbs', engine({

@@ -1,63 +1,65 @@
-<p class="hint">Node 1 is Central (all rows). Node 2 holds 1993–1996 and Node 3 holds 1997–1998. A write that cannot reach a down node is queued in the pending log and replayed when that node recovers.</p>
+<p class="hint">Step 4. Crash a node, write while it is down, then recover it and watch the missed writes replay. Run the four cases in order, or use the manual controls.</p>
 
-<section>
-  <h2>Node status <span class="hint">live, refreshes every 2 s</span></h2>
+<section class="panel">
+  <h2>1. Test row</h2>
+  <form id="load" class="inline">
+    <label>Transaction ID <input id="tid" type="number" min="1" value="1" required></label>
+    <label>Amount to write <input id="amt" type="number" step="0.01" value="500" required></label>
+    <button type="submit">Load row</button>
+    <span id="home-note" class="hint"></span>
+  </form>
+  <div id="row-view"></div>
+</section>
+
+<section class="panel">
+  <h2>2. Node status <span class="hint" id="level-note"></span></h2>
   <div id="nodes" class="nodes"></div>
-  <div class="buttons"><button type="button" id="recover-all" class="secondary">Recover all nodes</button></div>
-  <div class="two-col">
-    <div><h3><code>getNodeStatus()</code></h3><pre id="status-json" class="json">…</pre></div>
-    <div><h3><code>getPendingLog()</code> <span class="pill" id="pending-count">0</span></h3>
-      <table>
-        <thead><tr><th>Target</th><th>From</th><th>Op</th><th>Txn</th><th>Change</th><th>Queued at</th></tr></thead>
-        <tbody id="pending"></tbody>
-      </table>
+  <div class="buttons"><button type="button" id="reset" class="alt">Recover all nodes</button></div>
+</section>
+
+<section class="panel">
+  <h2>3. Walkthrough</h2>
+  <div class="cases">
+    <div class="case-card">
+      <h3>Case 1 · Central fails during replication</h3>
+      <p>Crashes Node 1, then writes the amount on the row's own node (<span class="home">Node 2 or 3</span>). The write must still succeed and the change for Node 1 must be queued.</p>
+      <button data-case="1">Run Case 1</button>
+    </div>
+    <div class="case-card">
+      <h3>Case 2 · Central recovers</h3>
+      <p>Brings Node 1 back. It replays the writes it missed, the log empties and the copies match.</p>
+      <button data-case="2">Run Case 2</button>
+    </div>
+    <div class="case-card">
+      <h3>Case 3 · Node 2/3 fails during replication</h3>
+      <p>Crashes <span class="home">Node 2 or 3</span>, then writes amount + 1 on Node 1. The write must succeed and the change for the crashed node must be queued.</p>
+      <button data-case="3">Run Case 3</button>
+    </div>
+    <div class="case-card">
+      <h3>Case 4 · Node 2/3 recovers</h3>
+      <p>Brings <span class="home">Node 2 or 3</span> back. It replays what it missed, the log empties and the copies match.</p>
+      <button data-case="4">Run Case 4</button>
     </div>
   </div>
 </section>
 
-<section>
-  <h2>Walkthrough</h2>
-  <form id="scenario" class="inline">
-    <label>Transaction ID <input id="sid" type="number" value="1" min="1" required></label>
-    <label>New amount (Cases 1 and 3) <input id="samt" type="number" value="801" required></label>
-  </form>
-  <p class="hint">Run the cases in order. “Fragment node” means the node that owns the row’s year (the page works it out for you).</p>
+<section id="out" aria-live="polite"></section>
 
-  <article class="case-card" id="case-1">
-    <header><h3>Case 1: write from Node 2/3 to Central fails</h3><button type="button" data-run="1" class="danger">Run Case 1</button></header>
-    <ol class="steps"><li>Crash Node 1 with <code>failNode(1)</code>.</li><li>Write the new amount on the fragment node.</li><li>Expect: the write succeeds there, Node 1 is unreachable, and a change for Node 1 appears in the pending log.</li></ol>
-    <div class="case-out" id="out-1"></div>
-  </article>
-
-  <article class="case-card" id="case-2">
-    <header><h3>Case 2: Central recovers and replays missed writes</h3><button type="button" data-run="2">Run Case 2</button></header>
-    <ol class="steps"><li>Call <code>recoverNode(1)</code>.</li><li>Expect: the queued changes are replayed, the pending log empties for Node 1, and Node 1 matches the fragment node.</li></ol>
-    <div class="case-out" id="out-2"></div>
-  </article>
-
-  <article class="case-card" id="case-3">
-    <header><h3>Case 3: write from Central to Node 2/3 fails</h3><button type="button" data-run="3" class="danger">Run Case 3</button></header>
-    <ol class="steps"><li>Crash the fragment node with <code>failNode(2)</code> or <code>failNode(3)</code>.</li><li>Write the new amount on Node 1.</li><li>Expect: the write succeeds on Central, and a change for the down node appears in the pending log.</li></ol>
-    <div class="case-out" id="out-3"></div>
-  </article>
-
-  <article class="case-card" id="case-4">
-    <header><h3>Case 4: Node 2/3 recovers and replays missed writes</h3><button type="button" data-run="4">Run Case 4</button></header>
-    <ol class="steps"><li>Call <code>recoverNode(2)</code> or <code>recoverNode(3)</code>.</li><li>Expect: the queued changes are replayed, the pending log empties, and the node matches Central.</li></ol>
-    <div class="case-out" id="out-4"></div>
-  </article>
+<section class="panel">
+  <h2>Pending replay log</h2>
+  <table>
+    <thead><tr><th>Target node</th><th>Operation</th><th>Transaction</th><th>Change</th><th>Queued at</th></tr></thead>
+    <tbody id="pending"></tbody>
+  </table>
 </section>
 
-<section>
-  <h2>Manual controls</h2>
-  <p class="hint">Use the Crash / Recover buttons above, then write on any node to build your own scenario.</p>
+<section class="panel">
+  <h2>Manual write</h2>
   <form id="write" class="inline">
-    <label>Transaction ID <input id="wid" type="number" value="1"></label>
-    <label>New amount <input id="wamt" type="number" value="500"></label>
-    <label>Write on
+    <label>Write on node
       <select id="wnode"><option value="1">Node 1 (Central)</option><option value="2">Node 2 (1993–1996)</option><option value="3">Node 3 (1997–1998)</option></select>
     </label>
-    <button type="submit">Write</button>
+    <button type="submit">Write using the row and amount above</button>
   </form>
-  <p id="wresult" role="status"></p>
+  <p id="wresult" class="hint"></p>
 </section>

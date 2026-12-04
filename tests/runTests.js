@@ -7,10 +7,8 @@ const RUNS = 3;
 const ID = 1;
 const results = [];
 
-// ID 1 is a 1993 row: it lives on Node 1 (Central) and Node 2 only. Node 3 correctly does not hold it.
-const HOLDERS = [1, 2];
 const sameValue = async () => {
-  const f = await Promise.all(HOLDERS.map((n) => db.getById(ID, { node: n })));
+  const f = await Promise.all([1, 2, 3].map((n) => db.getById(ID, { node: n })));
   const ok = f.filter((x) => x.ok);
   return ok.length > 0 && new Set(ok.map((x) => x.data.amount)).size === 1;
 };
@@ -26,17 +24,17 @@ const record = (c, run, expected, actual, pass) => results.push({ case: c, run, 
 
 const cases = {
   'Concurrency 1: concurrent reads': async () => {
-    const r = await Promise.all(HOLDERS.map((n) => db.getById(ID, { node: n })));
-    return { expected: 'same value on Node 1 and Node 2, totals intact', actual: r.map((x) => x.data && x.data.amount).join(','),
+    const r = await Promise.all([1, 2, 3].map((n) => db.getById(ID, { node: n })));
+    return { expected: 'same value on all nodes, totals intact', actual: r.map((x) => x.data && x.data.amount).join(','),
       pass: new Set(r.map((x) => x.data && x.data.amount)).size === 1 && await invariants() };
   },
   'Concurrency 2: write + reads': async () => {
-    await Promise.all([db.update(ID, { amount: 700 }, { node: 2 }), db.getById(ID, { node: 1 }), db.getById(ID, { node: 2 })]);
+    await Promise.all([db.update(ID, { amount: 700 }, { node: 2 }), db.getById(ID, { node: 1 }), db.getById(ID, { node: 3 })]);
     return { expected: 'nodes converge, N2+N3 = N1', actual: 'checked after writes', pass: await sameValue() && await invariants() };
   },
   'Concurrency 3: concurrent writes': async () => {
-    await Promise.all([db.update(ID, { amount: 111 }, { node: 1 }), db.update(ID, { amount: 222 }, { node: 2 })]);
-    return { expected: 'one winning value on Node 1 and Node 2, N2+N3 = N1', actual: 'checked after writes', pass: await sameValue() && await invariants() };
+    await Promise.all([db.update(ID, { amount: 111 }, { node: 1 }), db.update(ID, { amount: 222 }, { node: 2 }), db.update(ID, { amount: 333 }, { node: 3 })]);
+    return { expected: 'one winning value on all nodes, N2+N3 = N1', actual: 'checked after writes', pass: await sameValue() && await invariants() };
   },
   'Failure 1: replicate to central fails': async () => {
     await db.failNode(1); const w = await db.update(ID, { amount: 801 }, { node: 2 });
