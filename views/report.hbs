@@ -1,0 +1,9 @@
+{{#unless result.ok}}<p class="error">Report failed: {{result.error}}</p>{{/unless}}
+{{#if report}}
+<p class="summary">{{report.summary}}</p>
+<table>
+  <thead><tr>{{#each report.columns}}<th>{{this}}</th>{{/each}}</tr></thead>
+  <tbody>{{#each report.display}}<tr>{{#each this}}<td>{{this}}</td>{{/each}}</tr>{{/each}}</tbody>
+</table>
+<p class="hint">Computed from Node {{source}}. Credit counts as positive; Debit (Withdrawal) and VYBER count as negative.</p>
+{{/if}}

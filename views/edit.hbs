@@ -1,0 +1,18 @@
+{{#if message}}<p class="{{#if result.ok}}ok{{else}}error{{/if}}">{{message}}</p>{{/if}}
+{{#if row}}
+<form method="post" action="/transactions/{{row.trans_id}}/update" class="stack">
+  <p><strong>Transaction {{row.trans_id}}</strong> </p>
+  <label>Account ID <input name="account_id" type="number" value="{{row.account_id}}" required></label>
+  <label>Date <input name="trans_date" type="date" min="1993-01-01" max="1998-12-31" value="{{row.trans_date}}" required></label>
+  <label>Type
+    <select name="type">{{#each types}}<option {{#if (eq this ../row.type)}}selected{{/if}}>{{this}}</option>{{/each}}</select>
+  </label>
+  <label>Amount <input name="amount" type="number" step="0.01" min="0" value="{{row.amount}}" required></label>
+  <p class="warn">Changing the date across 1996/1997 moves the row between Node 2 and Node 3.</p>
+  <button type="submit">Save changes</button>
+</form>
+<form method="post" action="/transactions/{{row.trans_id}}/delete" onsubmit="return confirm('Delete this transaction?')">
+  <button type="submit" class="danger">Delete transaction</button>
+</form>
+{{/if}}
+<p><a href="/">← Back to search</a></p>
